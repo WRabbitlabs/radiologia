@@ -1,0 +1,29 @@
+---
+// Página de trabajo: solo existe en desarrollo. Dibuja cada paquete con el motor
+// de rayos X para ajustar densidades y exportar los estudios ficticios.
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Laboratorio</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #03060c;
+        height: 100%;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import './laboratorio.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,369 @@
+---
+import { AREAS, OBSERVACIONES } from '../contenido/recorrido';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const POR_PANEL = 32;
+---
+
+<section id="hoy" class="hoy" data-atlas={`${base}/muro/atlas.webp`}>
+  <div class="hoy-fija">
+    <div class="hoy-mesa" aria-hidden="true">
+      {
+        ['fuera', 'dentro'].map((v) => (
+          <picture>
+            <source media="(max-aspect-ratio: 155/100)" srcset={`${base}/mesa/alto-${v}.webp`} />
+            <img class={`hoy-${v}`} src={`${base}/mesa/ancho-${v}.webp`} alt="" loading="lazy" decoding="async" />
+          </picture>
+        ))
+      }
+      <div class="placa-marco"><span class="placa-lectura"></span></div>
+    </div>
+
+    <div class="hoy-texto">
+      <h2 class="titulo">Así vemos hoy la operación</h2>
+      <p class="hoy-nota">Son observaciones preliminares, por validar con su equipo. Mueva la placa sobre la mesa o toque una de la lista.</p>
+      <ol class="hoy-lista">
+        {
+          OBSERVACIONES.map((o, i) => (
+            <li>
+              <button type="button" class="hoy-punto" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`obs-${i}`} data-i={i}>
+                {o.titulo}
+              </button>
+              <p id={`obs-${i}`} class="hoy-detalle">
+                <span>{o.texto}</span>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="muro" id="cambio">
+      <div class="muro-luz" aria-hidden="true"></div>
+      <h2 class="titulo muro-titulo">Un único entorno digital para gestionar la operación</h2>
+      <ul class="muro-paneles">
+        {
+          AREAS.map((a, f) => (
+            <li>
+              <div class="muro-placas" aria-hidden="true" style={`--f:${f}`}>
+                {Array.from({ length: POR_PANEL }, (_, k) => <i style={`--c:${(k * 5 + Math.floor(k / 4) * 3 + f) % 8}`} />)}
+              </div>
+              <h3>{a.nombre}</h3>
+              <p>{a.texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <canvas class="hoy-lienzo" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<script>
+  import '../guiones/hoy';
+</script>
+
+<style is:global>
+  .hoy {
+    --mesa: #151d29;
+    height: 820svh;
+    background: var(--mesa);
+  }
+  .hoy-fija {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 36rem;
+    overflow: clip;
+    background: var(--mesa);
+  }
+  .hoy-mesa,
+  .hoy-mesa img,
+  .hoy-lienzo,
+  .muro-luz {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hoy-mesa {
+    touch-action: pan-y;
+  }
+  .hoy-mesa img {
+    object-fit: cover;
+    object-position: 100% 50%;
+  }
+  .hoy-mesa .hoy-dentro {
+    clip-path: inset(var(--y0, 50%) var(--x1, 50%) var(--y1, 50%) var(--x0, 50%) round 11px);
+  }
+  .hoy-lienzo {
+    z-index: 4;
+    pointer-events: none;
+  }
+  .hoy-texto {
+    position: absolute;
+    z-index: 3;
+    inset: 0 auto 0 0;
+    width: min(31vw, 33rem);
+    padding: clamp(5.5rem, 12svh, 8rem) 0 2rem var(--borde);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .hoy-texto .titulo {
+    font-size: clamp(2rem, 1.1rem + 2.4vw, 3.5rem);
+  }
+  .hoy-nota {
+    margin-top: 1rem;
+    color: var(--suave);
+    max-width: 36ch;
+    font-size: var(--t-s);
+    line-height: 1.5;
+  }
+  .hoy-lista {
+    margin-top: clamp(1.25rem, 3.5svh, 2.25rem);
+    pointer-events: auto;
+  }
+  .hoy-lista li {
+    border-top: 1px solid var(--linea);
+  }
+  .hoy-punto {
+    display: block;
+    width: 100%;
+    padding: clamp(0.5rem, 1.15svh, 0.8rem) 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #a9bfd8;
+    transition: color 0.2s ease;
+  }
+  .hoy-punto[aria-expanded='true'] {
+    color: #fff;
+    font-weight: 620;
+    font-stretch: 106%;
+    font-size: var(--t-l);
+  }
+  .hoy-detalle {
+    display: grid;
+    grid-template-rows: 0fr;
+    color: #c3d6eb;
+    line-height: 1.5;
+    transition: grid-template-rows 0.35s var(--curva);
+  }
+  .hoy-detalle span {
+    overflow: hidden;
+    padding-right: 1rem;
+  }
+  .hoy-punto[aria-expanded='true'] + .hoy-detalle {
+    grid-template-rows: 1fr;
+  }
+  .hoy-punto[aria-expanded='true'] + .hoy-detalle span {
+    padding-bottom: clamp(0.6rem, 1.6svh, 1.1rem);
+  }
+  @media (hover: hover) {
+    .hoy-punto:hover {
+      color: #fff;
+    }
+  }
+
+  /* Muro de luz */
+  .muro {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.25rem, 3.4svh, 2.5rem);
+    padding: clamp(4.75rem, 10svh, 6.5rem) var(--borde) clamp(1.25rem, 4svh, 2.5rem);
+    color: var(--tinta);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .muro-luz {
+    background: radial-gradient(90% 80% at 50% 42%, #ffffff 0%, var(--luz) 55%, #e3edf8 100%);
+  }
+  .muro > :not(.muro-luz) {
+    position: relative;
+  }
+  .muro-titulo {
+    max-width: 20ch;
+    font-size: clamp(1.9rem, 1.1rem + 2.7vw, 3.9rem);
+  }
+  .muro-paneles {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.9rem, 1.6vw, 2rem);
+  }
+  .muro-placas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding-bottom: 0.9rem;
+  }
+  .muro-placas i {
+    aspect-ratio: 4 / 5;
+    border-radius: 3px;
+    background: url('/radiologia/muro/atlas.webp') calc(var(--c) * 100% / 7) calc(var(--f) * 20%) / 800% 600%;
+  }
+  .muro-volando .muro-placas i {
+    visibility: hidden;
+  }
+  .muro h3 {
+    font-size: clamp(1rem, 0.75rem + 0.6vw, 1.3rem);
+    font-weight: 640;
+    font-stretch: 106%;
+    line-height: 1.2;
+  }
+  .muro li p {
+    margin-top: 0.4rem;
+    font-size: var(--t-s);
+    line-height: 1.45;
+    color: #40587a;
+  }
+
+  /* Pantallas intermedias: la mesa vertical a la derecha. */
+  @media (max-aspect-ratio: 155/100) {
+    .hoy-mesa {
+      left: auto;
+      width: min(62%, 76.8svh);
+    }
+    .hoy-mesa img {
+      object-position: 50% 50%;
+      mask-image: linear-gradient(90deg, transparent, #000 14%);
+    }
+    .hoy-texto {
+      width: 38vw;
+      right: calc(min(62%, 76.8svh) - 1rem);
+      width: auto;
+    }
+    .muro-placas i:nth-child(n + 25) {
+      display: none;
+    }
+  }
+  /* Celular: la mesa arriba, una observación a la vez abajo. */
+  @media (max-aspect-ratio: 9/10) {
+    .hoy-mesa {
+      inset: 0 0 auto 0;
+      width: 100%;
+      height: 60svh;
+    }
+    .hoy-mesa img {
+      mask-image: linear-gradient(#000 86%, transparent);
+    }
+    .hoy-texto {
+      inset: auto 0 0 0;
+      height: 45svh;
+      padding: 0 var(--borde) 1.5rem;
+      justify-content: flex-start;
+      background: linear-gradient(transparent, var(--mesa) 3.5rem);
+      padding-top: 2.75rem;
+    }
+    .hoy-texto .titulo {
+      font-size: 1.75rem;
+    }
+    .hoy-nota {
+      margin-top: 0.6rem;
+      font-size: 0.875rem;
+      max-width: none;
+    }
+    .hoy-lista {
+      margin-top: 0.9rem;
+      position: relative;
+    }
+    .hoy-lista li {
+      border-top: 1px solid var(--linea);
+    }
+    .js:not(.quieto, .ligero) .hoy-lista li:not(:has([aria-expanded='true'])) {
+      display: none;
+    }
+    .muro {
+      padding-block: 4.5rem 1rem;
+      gap: 1.1rem;
+    }
+    .muro-titulo {
+      font-size: 1.7rem;
+    }
+    .muro-paneles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem 1rem;
+    }
+    .muro-placas {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+      padding-bottom: 0.5rem;
+    }
+    .muro-placas i:nth-child(n + 13) {
+      display: none;
+    }
+    .muro li p {
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      margin-top: 0.2rem;
+    }
+    .muro h3 {
+      font-size: 0.9688rem;
+    }
+  }
+
+  /* Sin recorrido fijo: todo a la vista, una parte debajo de la otra. */
+  html.quieto .hoy,
+  html.ligero .hoy,
+  html:not(.js) .hoy {
+    height: auto;
+  }
+  html.quieto .hoy-fija,
+  html.ligero .hoy-fija,
+  html:not(.js) .hoy-fija {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+  html.quieto .hoy-mesa,
+  html.ligero .hoy-mesa,
+  html:not(.js) .hoy-mesa {
+    height: 100svh;
+    inset-block: 0 auto;
+  }
+  html.quieto .hoy-texto,
+  html.ligero .hoy-texto,
+  html:not(.js) .hoy-texto {
+    position: relative;
+    min-height: 100svh;
+    inset: auto;
+  }
+  html.quieto .muro,
+  html.ligero .muro,
+  html:not(.js) .muro {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    visibility: visible;
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+  @media (max-aspect-ratio: 9/10) {
+    html.quieto .hoy-mesa,
+    html.ligero .hoy-mesa,
+    html:not(.js) .hoy-mesa {
+      height: 60svh;
+    }
+    html.quieto .hoy-texto,
+    html.ligero .hoy-texto,
+    html:not(.js) .hoy-texto {
+      margin-top: 52svh;
+      height: auto;
+      min-height: 0;
+      padding-bottom: 3rem;
+    }
+  }
+  html.quieto .hoy-lienzo,
+  html.ligero .hoy-lienzo,
+  html:not(.js) .hoy-lienzo {
+    display: none;
+  }
+  html:not(.js) .hoy-detalle {
+    grid-template-rows: 1fr;
+  }
+</style>

@@ -1,0 +1,205 @@
+---
+import { ETAPAS } from '../contenido/etapas';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Recorte de cada vértebra para las pantallas angostas: la ventana muestra un
+// 34 % del ancho de la imagen, centrada en el cuerpo de la vértebra.
+const V = 0.34;
+const recorte = (x: number) => `${(((x - 0.105 - V / 2) / (1 - V)) * 100).toFixed(1)}%`;
+---
+
+<section id="etapas" class="seccion etapas">
+  <div class="etapas-lamina" style={`--imagen:url('${base}/etapas/columna.webp')`}>
+    <div class="etapas-columna" aria-hidden="true">
+      <img src={`${base}/etapas/columna.webp`} width="1400" height="2200" alt="" loading="lazy" decoding="async" />
+      <span class="etapas-velo"></span>
+    </div>
+    <div class="etapas-cabeza">
+      <h2 class="titulo">Cinco etapas, de la primera reunión al uso diario</h2>
+      <p class="suave">Van en orden, como las vértebras lumbares. Las fechas se fijan después del diagnóstico, cuando conozcamos sus equipos y sus archivos.</p>
+    </div>
+    <ol class="etapas-lista">
+      {
+        ETAPAS.map((e) => (
+          <li style={`--x:${e.x};--y:${e.y};--rx:${recorte(e.x)}`}>
+            <span class="etapa-hueso" aria-hidden="true">
+              {e.vertebra}
+            </span>
+            <div class="etapa-texto">
+              <h3>{e.nombre}</h3>
+              <p>{e.texto}</p>
+              <p class="etapa-fin">Termina cuando {e.fin}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .etapas {
+    --fondo: #05080f;
+    overflow: clip;
+  }
+  .etapas-lamina {
+    /* Ancho de la placa: de él salen las posiciones de las etapas. */
+    --w: clamp(72rem, 80vw, 88rem);
+    --texto-x: 0.69;
+    position: relative;
+    max-width: 112rem;
+    margin-inline: auto;
+    height: calc(var(--w) * 1.36);
+  }
+  .etapas-columna {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, #000 9%, #000 78%, transparent), linear-gradient(90deg, #000 74%, transparent 98%);
+    mask-composite: intersect;
+  }
+  .etapas-columna img {
+    width: 100%;
+    height: auto;
+  }
+  .etapas-velo {
+    display: none;
+  }
+  .etapas-cabeza {
+    position: absolute;
+    left: calc(var(--w) * var(--texto-x));
+    right: var(--borde);
+    top: 0;
+    height: calc(var(--w) * 1.571 * 0.205 - 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding-top: clamp(4rem, 6vw, 6rem);
+  }
+  .etapas-cabeza .titulo {
+    font-size: clamp(2rem, 1rem + 2vw, 3.1rem);
+  }
+  .etapas-cabeza p {
+    max-width: 46ch;
+    font-size: var(--t-s);
+    line-height: 1.5;
+  }
+  .etapas-lista li {
+    position: absolute;
+    left: calc(var(--w) * var(--texto-x));
+    right: var(--borde);
+    top: calc(var(--w) * 1.571 * var(--y) - 1.1rem);
+  }
+  /* Línea guía: del cuerpo de la vértebra al texto. */
+  .etapas-lista li::before {
+    content: '';
+    position: absolute;
+    top: 1.1rem;
+    right: calc(100% + 0.9rem);
+    width: calc(var(--w) * (var(--texto-x) - var(--x) + 0.035) - 0.9rem);
+    height: 1px;
+    background: rgb(206 230 255 / 0.55);
+  }
+  .etapa-hueso {
+    position: absolute;
+    top: 1.1rem;
+    right: calc(100% + var(--w) * (var(--texto-x) - var(--x) + 0.05));
+    translate: 0 -50%;
+    font-size: 1.125rem;
+    font-weight: 640;
+    font-stretch: 108%;
+    line-height: 1;
+    color: #fff;
+  }
+  .etapa-texto {
+    max-width: 34rem;
+  }
+  h3 {
+    font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.5rem);
+    font-weight: 620;
+    font-stretch: 106%;
+    line-height: 1.45;
+  }
+  .etapa-texto p {
+    margin-top: 0.3rem;
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: #b7cbe2;
+  }
+  .etapa-texto .etapa-fin {
+    margin-top: 0.45rem;
+    color: #fff;
+    font-weight: 520;
+  }
+
+  /* La placa se revela al bajar. Es transform, así que no repinta nada. */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 75rem) and (prefers-reduced-motion: no-preference) {
+      .etapas-lamina {
+        view-timeline: --placa block;
+      }
+      .etapas-velo {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        height: 160%;
+        background: linear-gradient(transparent, rgb(5 8 15 / 0.82) 12%);
+        animation: etapas-revelar linear both;
+        animation-timeline: --placa;
+        animation-range: entry 70% exit 0%;
+      }
+    }
+  }
+  @keyframes etapas-revelar {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(62%);
+    }
+  }
+  :global(html.quieto) .etapas-velo,
+  :global(html.ligero) .etapas-velo {
+    display: none;
+  }
+
+  /* Pantallas angostas: cada etapa lleva su vértebra al lado. */
+  @media (max-width: 74.99rem) {
+    .etapas-lamina {
+      height: auto;
+      max-width: 46rem;
+      padding: clamp(4.5rem, 12vw, 7rem) var(--borde) clamp(3rem, 9vw, 5rem);
+    }
+    .etapas-columna {
+      display: none;
+    }
+    .etapas-cabeza {
+      position: static;
+      height: auto;
+      padding: 0 0 2rem;
+    }
+    .etapas-lista li {
+      position: static;
+      display: grid;
+      grid-template-columns: clamp(6.5rem, 28vw, 11rem) 1fr;
+      gap: 1.1rem;
+      align-items: center;
+      padding-block: 0.9rem;
+    }
+    .etapas-lista li::before {
+      content: none;
+    }
+    .etapa-hueso {
+      position: relative;
+      inset: auto;
+      translate: none;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      margin-left: calc(var(--borde) * -0.5);
+      background: var(--imagen) var(--rx) calc((var(--y) - 0.108) / 0.784 * 100%) / 294% auto;
+      mask-image: radial-gradient(closest-side, #000 62%, transparent);
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+// Titular con esqueleto: donde pasa la placa, la letra gruesa se vuelve
+// translúcida y aparece por dentro la misma letra en su trazo más fino.
+interface Props {
+  lineas: string[];
+  nivel?: 'h1' | 'h2';
+  id?: string;
+}
+const { lineas, nivel: Nivel = 'h1', id } = Astro.props;
+---
+
+<Nivel class="tr" id={id}>
+  <span class="solo-lector">{lineas.join(' ')}</span>
+  <span class="tr-capa tr-carne" aria-hidden="true">
+    {lineas.map((l) => <span class="tr-linea">{l.split(' ').map((p, i) => <>{i > 0 && ' '}<span class="tr-palabra">{[...p].map((c) => <i>{c}</i>)}</span></>)}</span>)}
+  </span>
+  <span class="tr-capa tr-hueso" aria-hidden="true">
+    {lineas.map((l) => <span class="tr-linea">{l.split(' ').map((p, i) => <>{i > 0 && ' '}<span class="tr-palabra">{[...p].map((c) => <i data-l={c}>{c}</i>)}</span></>)}</span>)}
+  </span>
+</Nivel>
+
+<style is:global>
+  .tr {
+    --x0: -2px;
+    --y0: -2px;
+    --x1: -1px;
+    --y1: -1px;
+    position: relative;
+    font-size: var(--t-1);
+    font-weight: 660;
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -0.028em;
+    text-wrap: initial;
+  }
+  .tr-capa {
+    display: block;
+    padding: 0.14em 0.08em 0.2em;
+    margin: -0.14em -0.08em -0.2em;
+  }
+  .tr-linea {
+    display: block;
+  }
+  .tr-palabra {
+    display: inline-block;
+  }
+  .tr i {
+    font-style: normal;
+    position: relative;
+  }
+  .tr-carne {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--x0) var(--y0), var(--x1) var(--y0), var(--x1) var(--y1), var(--x0) var(--y1), var(--x0) var(--y0));
+  }
+  .tr-hueso {
+    position: absolute;
+    inset: 0;
+    color: rgb(120 178 240 / 0.34);
+    clip-path: polygon(var(--x0) var(--y0), var(--x1) var(--y0), var(--x1) var(--y1), var(--x0) var(--y1));
+  }
+  .tr-hueso i::after {
+    content: attr(data-l);
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    font-weight: 170;
+    font-stretch: 124%;
+    letter-spacing: 0;
+    line-height: normal;
+    color: #fff;
+  }
+</style>

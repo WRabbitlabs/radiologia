@@ -1,0 +1,303 @@
+---
+import { MODULOS } from '../contenido/modulos';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section id="modulos" class="seccion claro mod">
+  <div class="marco mod-cabeza">
+    <h2 class="titulo">Seis módulos sobre la misma información</h2>
+    <p class="entrada">Lo que se escribe en uno sirve en los demás. Descuelgue una placa para ver qué hace.</p>
+  </div>
+
+  <div class="mod-riel" aria-hidden="true"></div>
+  <div class="marco mod-cuerpo">
+    <div class="mod-grande" aria-hidden="true">
+      {
+        MODULOS.map((m, i) => (
+          <img src={`${base}/placas/${m.id}.webp`} alt="" width="800" height="960" loading="lazy" hidden={i > 0} />
+        ))
+      }
+    </div>
+
+    <div class="mod-lista" role="tablist" aria-label="Módulos del sistema">
+      {
+        MODULOS.map((m, i) => (
+          <button type="button" role="tab" id={`tab-${m.id}`} aria-controls={`mod-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="mod-placa">
+              <img src={`${base}/placas/${m.id}.webp`} alt="" width="800" height="960" loading="lazy" />
+            </span>
+            <span class="mod-nombre">{m.nombre}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="mod-textos">
+      {
+        MODULOS.map((m, i) => (
+          <div role="tabpanel" id={`mod-${m.id}`} aria-labelledby={`tab-${m.id}`} hidden={i > 0}>
+            <h3>{m.nombre}</h3>
+            <p class="mod-frase">{m.frase}</p>
+            <ul>
+              {m.funciones.map((f) => (
+                <li>{typeof f === 'string' ? f : <>{f.texto} <em>{f.nota}</em></>}</li>
+              ))}
+            </ul>
+            <button type="button" class="boton" data-demo={m.id}>
+              Usarlo en la demostración
+            </button>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../guiones/modulos';
+</script>
+
+<style is:global>
+  .mod {
+    --alto-riel: 0.7rem;
+    padding-block: clamp(5.25rem, 11.5svh, 8rem) clamp(4.5rem, 12svh, 8rem);
+    background: radial-gradient(80% 46rem at 50% 34rem, #fff 0%, var(--luz) 60%, #e6eff9 100%);
+    overflow-x: clip;
+  }
+  .mod-cabeza {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  .mod-cabeza .titulo {
+    max-width: 17ch;
+  }
+  .mod-riel {
+    height: var(--alto-riel);
+    margin-top: clamp(2rem, 4.5svh, 3.5rem);
+    background: linear-gradient(#f6f9fc, #b9c8d8 45%, #8fa3b8 70%, #cfdae5);
+    box-shadow: 0 0.5rem 1.2rem -0.5rem rgb(10 26 48 / 0.35);
+  }
+  .mod-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7fr);
+    grid-template-areas: 'grande lista' 'grande textos';
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+  .mod-grande {
+    grid-area: grande;
+    position: relative;
+    align-self: start;
+  }
+  .mod-grande img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    box-shadow: 0 2.5rem 3.5rem -2rem rgb(10 26 48 / 0.45);
+  }
+  .mod-grande,
+  .mod-placa {
+    padding-top: 0.55rem;
+  }
+  /* Ganchos que sujetan cada placa al riel. */
+  .mod-grande::before,
+  .mod-grande::after,
+  .mod-placa::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--alto-riel) * -0.75);
+    left: 18%;
+    width: 1.35rem;
+    height: 1.7rem;
+    border-radius: 0.2rem;
+    background: linear-gradient(90deg, #7f93a8, #eef3f8 35%, #a9b9ca 70%, #74889d);
+  }
+  .mod-grande::after {
+    left: auto;
+    right: 18%;
+  }
+
+  .mod-lista {
+    grid-area: lista;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(0.6rem, 1.1vw, 1.1rem);
+  }
+  .mod-lista button {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .mod-placa {
+    position: relative;
+    display: block;
+    width: 100%;
+    transform-origin: 50% 0;
+  }
+  .mod-placa::before {
+    left: 50%;
+    translate: -50% 0;
+    width: 0.95rem;
+    height: 1.35rem;
+  }
+  .mod-placa img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.3rem;
+    box-shadow: 0 0.9rem 1.2rem -0.7rem rgb(10 26 48 / 0.5);
+  }
+  /* La que está descolgada deja su puesto vacío en el riel. */
+  .mod-lista [aria-selected='true'] .mod-placa img {
+    visibility: hidden;
+  }
+  .mod-lista [aria-selected='true'] .mod-placa::after {
+    content: '';
+    position: absolute;
+    inset: 0.55rem 0 0;
+    border-radius: 0.3rem;
+    border: 1.5px dashed rgb(10 26 48 / 0.24);
+  }
+  .mod-nombre {
+    font-size: 0.875rem;
+    font-weight: 540;
+    line-height: 1.25;
+    color: var(--suave);
+  }
+  .mod-lista [aria-selected='true'] .mod-nombre {
+    color: var(--azul-claro);
+    font-weight: 660;
+  }
+  @media (hover: hover) {
+    .mod-lista button:hover .mod-nombre {
+      color: var(--texto);
+    }
+    html:not(.quieto) .mod-lista button:hover .mod-placa {
+      animation: mod-mecer 1.15s ease-out;
+    }
+  }
+  @keyframes mod-mecer {
+    18% {
+      transform: rotate(2.6deg);
+    }
+    42% {
+      transform: rotate(-1.7deg);
+    }
+    64% {
+      transform: rotate(0.9deg);
+    }
+    82% {
+      transform: rotate(-0.4deg);
+    }
+  }
+
+  .mod-textos {
+    grid-area: textos;
+    padding-top: clamp(1.75rem, 4.5svh, 3rem);
+  }
+  .mod-textos h3 {
+    font-size: var(--t-xl);
+    font-weight: 640;
+    font-stretch: 110%;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+  }
+  .mod-frase {
+    margin-top: 0.5rem;
+    font-size: var(--t-l);
+    line-height: 1.4;
+    color: var(--suave);
+    max-width: 38ch;
+  }
+  .mod-textos ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(1.5rem, 3vw, 3rem);
+    margin-block: clamp(1.25rem, 3svh, 2rem);
+  }
+  .mod-textos li {
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--linea);
+    line-height: 1.4;
+  }
+  .mod-textos em {
+    display: block;
+    margin-top: 0.2rem;
+    font-style: normal;
+    font-size: 0.875rem;
+    color: var(--azul-claro);
+  }
+
+  /* Al cambiar, la placa elegida baja del riel y la anterior vuelve a su gancho. */
+  .vt-mod::view-transition-old(root),
+  .vt-mod::view-transition-new(root) {
+    animation: none;
+  }
+  .vt-mod::view-transition-group(mod-baja),
+  .vt-mod::view-transition-group(mod-sube) {
+    animation-duration: 0.6s;
+    animation-timing-function: var(--curva);
+  }
+  .vt-mod::view-transition-group(mod-baja) {
+    z-index: 2;
+  }
+  .vt-mod::view-transition-old(mod-texto),
+  .vt-mod::view-transition-new(mod-texto) {
+    animation-duration: 0.25s;
+    height: auto;
+  }
+
+  @media (max-width: 64rem) {
+    .mod-cabeza {
+      grid-template-columns: 1fr;
+    }
+    .mod-cuerpo {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-areas: 'lista lista' 'grande textos';
+    }
+    .mod-grande {
+      margin-top: clamp(1.75rem, 4.5svh, 3rem);
+      padding-top: 0;
+    }
+    .mod-grande::before,
+    .mod-grande::after {
+      display: none;
+    }
+    .mod-textos ul {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 44rem) {
+    .mod-cuerpo {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'lista' 'grande' 'textos';
+    }
+    /* El riel se desliza con el dedo. */
+    .mod-lista {
+      grid-template-columns: repeat(6, 6.4rem);
+      gap: 0.9rem;
+      margin-inline: calc(var(--borde) * -1);
+      padding-inline: var(--borde);
+      margin-top: calc(var(--alto-riel) * -1);
+      padding-top: var(--alto-riel);
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: var(--borde);
+      scrollbar-width: none;
+    }
+    .mod-lista button {
+      scroll-snap-align: start;
+    }
+    .mod-grande img {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+  }
+</style>

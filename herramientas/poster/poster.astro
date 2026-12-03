@@ -1,0 +1,21 @@
+---
+// Imágenes fijas de la apertura: las usa el modo ligero y la vista previa del enlace.
+import '../../src/estilos/base.css';
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Póster</title>
+    <style>
+      body { margin: 0; background: #07111f; overflow: hidden; }
+      canvas { display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas></canvas>
+    <script>
+      import './poster.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,266 @@
+---
+import Icono from '../componentes/Icono.astro';
+import { DESPUES, PREGUNTAS } from '../contenido/preguntas';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Desorden fijo de las placas: el mismo en cada visita.
+const azar = (n: number) => ((Math.sin(n * 91.7) * 4375.85) % 1) * 2 - Math.sign(Math.sin(n * 91.7));
+---
+
+<section id="siguiente" class="seccion cierre">
+  <div class="marco">
+    <h2 class="titulo">De una operación fragmentada a un ecosistema digital centralizado</h2>
+    <div class="cierre-cuerpo">
+      <div class="cierre-placas">
+        <div class="mosaico" style={`--imagen:url('${base}/cierre/torax.webp')`}>
+          {
+            PREGUNTAS.map((p, i) => (
+              <button
+                type="button"
+                class="pieza"
+                style={`--c:${i % 5};--f:${Math.floor(i / 5)};--dx:${azar(i + 1).toFixed(2)};--dy:${azar(i + 31).toFixed(2)};--r:${azar(i + 61).toFixed(2)}`}
+                aria-label={`Pregunta ${i + 1}: ${p.clave}`}
+              >
+                <span class="solo-lector">sin responder</span>
+              </button>
+            ))
+          }
+        </div>
+        <p class="cierre-cuenta" data-cuenta role="status"></p>
+      </div>
+
+      <div class="cierre-accion">
+        <p class="cierre-texto">El siguiente paso es una reunión de diagnóstico: validamos los procesos, revisamos equipos y archivos, y definimos el alcance de la primera fase.</p>
+        <a class="boton" data-whatsapp data-prueba="cierre-whatsapp" href="https://wa.me/573226856979" target="_blank" rel="noopener">
+          <Icono n="chat" />Solicitar la reunión
+        </a>
+        <p class="cierre-nota">Se abre WhatsApp con el mensaje escrito y usted decide si lo envía. También puede pedirla <a data-correo href="mailto:contacto@wrailabs.com">por correo</a>.</p>
+      </div>
+
+      <form>
+        {
+          PREGUNTAS.map((p, i) => (
+            <fieldset hidden={i > 0} data-clave={p.clave}>
+              <legend>{p.texto}</legend>
+              <div class="cierre-opciones">
+                {[...p.opciones, DESPUES].map((o) => (
+                  <label>
+                    <input type="checkbox" name={`p${i}`} value={o} />
+                    <span>{o}</span>
+                  </label>
+                ))}
+              </div>
+              <input type="text" name={`d${i}`} maxlength="140" autocomplete="off" aria-label="Detalle, si quiere agregarlo" placeholder={p.detalle} />
+            </fieldset>
+          ))
+        }
+        <div class="cierre-pasos">
+          <button type="button" class="boton contorno" data-anterior aria-label="Pregunta anterior"><Icono n="volver" /></button>
+          <button type="submit" class="boton contorno" data-siguiente>Siguiente pregunta</button>
+        </div>
+        <p class="cierre-nota">Adelante lo que ya sepa. No escriba datos de pacientes.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../guiones/cierre';
+</script>
+
+<style is:global>
+  .cierre {
+    padding-block: clamp(5.5rem, 7vw, 6.75rem) clamp(4rem, 7vw, 6rem);
+    overflow: clip;
+  }
+  .cierre .titulo {
+    font-size: clamp(2.1rem, 1.1rem + 2.35vw, 3.75rem);
+  }
+  .cierre-cuerpo {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 5.5rem);
+    align-items: start;
+    margin-top: clamp(2rem, 3.4vw, 3.25rem);
+  }
+  .cierre-placas {
+    grid-row: span 2;
+  }
+  .mosaico {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    aspect-ratio: 5 / 4;
+  }
+  .pieza {
+    position: relative;
+    padding: 0;
+    border: 1px solid rgb(143 186 255 / 0.28);
+    border-radius: 0.4rem;
+    background: var(--imagen) calc(var(--c) * 25%) calc(var(--f) * 50%) / 500% 300%;
+    transform: translate(calc(var(--dx) * 11%), calc(var(--dy) * 8%)) rotate(calc(var(--r) * 6deg)) scale(0.86);
+    transition:
+      transform 0.7s var(--curva),
+      border-color 0.5s ease,
+      border-radius 0.5s ease;
+  }
+  /* Sin respuesta, la placa está sin revelar. */
+  .pieza::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: #050c18;
+    opacity: 0.68;
+    transition: opacity 0.7s ease;
+  }
+  .pieza[aria-current='true'] {
+    z-index: 2;
+    border-color: #fff;
+    outline: 2px solid #fff;
+  }
+  .pieza[aria-current='true']::after {
+    opacity: 0.42;
+  }
+  .pieza.puesta {
+    transform: none;
+    border-color: transparent;
+    border-radius: 0;
+  }
+  .pieza.puesta::after {
+    opacity: 0;
+  }
+  .completo .pieza {
+    outline: 0;
+  }
+  .cierre-cuenta {
+    margin-top: 1.4rem;
+    min-height: 1.6em;
+    color: var(--suave);
+  }
+  .cierre-texto {
+    font-size: var(--t-l);
+    line-height: 1.45;
+  }
+  .cierre-accion > .boton {
+    margin-top: 1.4rem;
+    font-size: 1.125rem;
+    min-height: 3.6rem;
+    padding-inline: 1.75rem;
+  }
+  .cierre-nota {
+    margin-top: 0.9rem;
+    font-size: var(--t-s);
+    line-height: 1.5;
+    color: var(--suave);
+  }
+  .cierre-nota a {
+    color: #fff;
+    text-underline-offset: 0.2em;
+  }
+  .cierre form {
+    margin-top: 2rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--linea);
+  }
+  .cierre fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cierre legend {
+    padding: 0;
+    font-size: var(--t-xl);
+    font-weight: 600;
+    font-stretch: 106%;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .cierre-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .cierre-opciones label {
+    position: relative;
+    cursor: pointer;
+  }
+  .cierre-opciones input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .cierre-opciones span {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgb(143 186 255 / 0.34);
+    border-radius: 0.5rem;
+    font-size: var(--t-s);
+    font-weight: 540;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease;
+  }
+  .cierre-opciones :checked + span {
+    background: var(--hueso);
+    border-color: var(--hueso);
+    color: var(--tinta);
+  }
+  .cierre-opciones :focus-visible + span {
+    outline: 2px solid var(--cian);
+    outline-offset: 3px;
+  }
+  .cierre input[type='text'] {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: rgb(143 186 255 / 0.1);
+  }
+  .cierre input[type='text']::placeholder {
+    color: #93abc8;
+    opacity: 1;
+  }
+  .cierre-pasos {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .cierre-pasos :first-child {
+    width: 3.25rem;
+    padding: 0;
+  }
+  .cierre-pasos :disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .pieza:hover {
+      border-color: #fff;
+    }
+    .cierre-opciones label:hover span {
+      border-color: #fff;
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .cierre-cuerpo {
+      grid-template: none / minmax(0, 1fr);
+    }
+    .cierre-placas {
+      grid-row: 2;
+      margin-top: 2.5rem;
+    }
+    .cierre form {
+      margin-top: 0.75rem;
+      padding-top: 1.25rem;
+    }
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+// Pinza superior: dice en qué parte del recorrido está el visitante y abre el índice.
+import Icono from './Icono.astro';
+import logo from '../recursos/wr-ai.svg?raw';
+import { SECCIONES } from '../contenido/secciones';
+---
+
+<nav class="barra no-imprimir" aria-label="Recorrido">
+  <a class="barra-marca" href="#inicio" aria-label="WR AI Labs. Volver al inicio" set:html={logo} />
+  <button type="button" class="barra-boton" popovertarget="indice">
+    <span class="solo-lector">Abrir el índice. Está en:</span>
+    <span class="barra-aqui">{SECCIONES[0].nombre}</span>
+    <Icono n="menu" />
+  </button>
+</nav>
+
+<div id="indice" class="indice no-imprimir" popover>
+  <p class="indice-para">Propuesta interactiva para <b data-centro>su centro</b></p>
+  <ul class="indice-lista">
+    {SECCIONES.map((s) => <li><a href={`#${s.id}`}>{s.nombre}</a></li>)}
+  </ul>
+  <div class="indice-ajustes">
+    <label><input type="checkbox" data-ajuste="quieto" /> Reducir el movimiento</label>
+    <label><input type="checkbox" data-ajuste="ligero" /> Modo ligero, sin 3D</label>
+  </div>
+</div>
+
+<script>
+  import '../guiones/barra';
+</script>
+
+<style is:global>
+  .barra {
+    position: fixed;
+    z-index: 50;
+    top: max(0.75rem, env(safe-area-inset-top));
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    height: 2.875rem;
+    border-radius: 0.7rem;
+    background: rgb(5 13 25 / 0.96);
+    border: 1px solid rgb(143 186 255 / 0.22);
+    color: #e8f1fa;
+    font-size: var(--t-s);
+    font-weight: 520;
+  }
+  .barra-marca {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 0 0.85rem 0 0.95rem;
+    border-right: 1px solid rgb(143 186 255 / 0.18);
+  }
+  .barra-marca svg {
+    width: 2.8rem;
+    height: 1.55rem;
+    max-width: none;
+  }
+  .barra-boton {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 100%;
+    min-width: 13rem;
+    padding: 0 0.85rem 0 1rem;
+    border: 0;
+    background: none;
+    white-space: nowrap;
+  }
+  .barra-boton svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .barra :focus-visible {
+    outline-offset: -3px;
+    border-radius: 0.6rem;
+  }
+  .indice {
+    position: fixed;
+    inset: 4.1rem auto auto 50%;
+    translate: -50% 0;
+    width: min(34rem, 100vw - 1.5rem);
+    max-height: calc(100svh - 5rem);
+    overflow: auto;
+    padding: 1.25rem 1.4rem 1.1rem;
+    border: 1px solid rgb(143 186 255 / 0.22);
+    border-radius: 0.9rem;
+    background: #081526;
+    color: #e8f1fa;
+    color-scheme: dark;
+  }
+  .indice:popover-open {
+    animation: indice 0.22s var(--curva);
+  }
+  @keyframes indice {
+    from {
+      opacity: 0;
+      transform: translateY(-0.6rem);
+    }
+  }
+  .indice-para {
+    font-size: var(--t-s);
+    color: #a9bfd8;
+  }
+  .indice-para b {
+    color: #fff;
+    font-weight: 600;
+  }
+  .indice-lista {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(6, auto);
+    grid-auto-columns: 1fr;
+    column-gap: 1.5rem;
+    margin: 0.7rem 0 1rem;
+  }
+  .indice-lista a {
+    display: block;
+    padding: 0.62rem 0;
+    border-bottom: 1px solid rgb(143 186 255 / 0.14);
+    font-weight: 520;
+    text-decoration: none;
+  }
+  .indice-lista a[aria-current] {
+    color: var(--cian);
+  }
+  @media (hover: hover) {
+    .barra-boton:hover,
+    .indice-lista a:hover {
+      color: var(--azul-claro);
+    }
+  }
+  .indice-ajustes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    font-size: var(--t-s);
+    color: #c3d6eb;
+  }
+  .indice-ajustes label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.5rem;
+    cursor: pointer;
+  }
+  .indice-ajustes input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--azul);
+  }
+  @media (max-width: 30rem) {
+    .barra-boton {
+      min-width: 11.5rem;
+    }
+    .indice-lista {
+      column-gap: 1rem;
+    }
+  }
+</style>

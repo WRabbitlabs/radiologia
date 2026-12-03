@@ -1,0 +1,29 @@
+---
+// Página de trabajo: solo existe en desarrollo. Dibuja el escritorio y las placas de los módulos
+// que se exportan como imagen.
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mesa</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #03060c;
+        height: 100%;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <script>
+      import './mesa.ts';
+    </script>
+  </body>
+</html>
