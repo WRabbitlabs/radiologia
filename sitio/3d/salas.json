@@ -1,0 +1,56 @@
+{
+ "citas": {
+  "hoy": 4,
+  "sistema": 2,
+  "fondo": "#ff8468",
+  "foto": true
+ },
+ "recepcion": {
+  "hoy": 4,
+  "sistema": 2,
+  "fondo": "#ffc24a",
+  "foto": true
+ },
+ "lectura": {
+  "hoy": 2,
+  "sistema": 1,
+  "fondo": "#9f78ff"
+ },
+ "rayosx": {
+  "hoy": 2,
+  "sistema": 2,
+  "fondo": "#4f90ff",
+  "foto": true
+ },
+ "facturas": {
+  "hoy": 1,
+  "sistema": 1,
+  "fondo": "#b5e646",
+  "foto": true
+ },
+ "archivo": {
+  "hoy": 2,
+  "sistema": 2,
+  "fondo": "#2cca8c"
+ },
+ "equipos": {
+  "hoy": 1,
+  "sistema": 2,
+  "fondo": "#2bcbdc"
+ },
+ "gerencia": {
+  "hoy": 1,
+  "sistema": 2,
+  "fondo": "#ff9d45"
+ },
+ "centro": {
+  "hoy": 1,
+  "sistema": 1,
+  "fondo": "#ffeadb"
+ },
+ "entrega": {
+  "hoy": 4,
+  "sistema": 1,
+  "fondo": "#ff7bae"
+ }
+}

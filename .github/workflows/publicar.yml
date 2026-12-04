@@ -1,5 +1,4 @@
-# Construye el sitio y lo publica en GitHub Pages con cada cambio en «publicacion».
-# En el repositorio: Settings > Pages > Source: GitHub Actions (se hace una sola vez).
+# Publica la carpeta «sitio» en GitHub Pages con cada cambio en «publicacion».
 name: Publicar
 
 on:
@@ -18,27 +17,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  construir:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      # Incluye la revisión de tipos: con un error no se publica.
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
   publicar:
-    needs: construir
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
       - id: deployment
         uses: actions/deploy-pages@v5
