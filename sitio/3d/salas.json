@@ -14,7 +14,8 @@
  "lectura": {
   "hoy": 2,
   "sistema": 1,
-  "fondo": "#9f78ff"
+  "fondo": "#9f78ff",
+  "foto": true
  },
  "rayosx": {
   "hoy": 2,
@@ -31,17 +32,20 @@
  "archivo": {
   "hoy": 2,
   "sistema": 2,
-  "fondo": "#2cca8c"
+  "fondo": "#2cca8c",
+  "foto": true
  },
  "equipos": {
   "hoy": 1,
   "sistema": 2,
-  "fondo": "#2bcbdc"
+  "fondo": "#2bcbdc",
+  "foto": true
  },
  "gerencia": {
   "hoy": 1,
   "sistema": 2,
-  "fondo": "#ff9d45"
+  "fondo": "#ff9d45",
+  "foto": true
  },
  "centro": {
   "hoy": 1,
@@ -51,6 +55,7 @@
  "entrega": {
   "hoy": 4,
   "sistema": 1,
-  "fondo": "#ff7bae"
+  "fondo": "#ff7bae",
+  "foto": true
  }
 }
